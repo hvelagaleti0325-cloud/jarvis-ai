@@ -192,5 +192,40 @@ function speakJarvis() {
   speechSynthesis.speak(message);
 }
 </script>
-</body>
+<button onclick="listenToJarvis()" style="position:fixed;bottom:85px;left:50%;transform:translateX(-50%);padding:14px 24px;background:#001f44;color:#65caff;border:1px solid #009dff;border-radius:30px;font-weight:bold;z-index:9999;">
+🎙 LISTEN TO ME
+</button>
+
+<script>
+function listenToJarvis() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    speakJarvis();
+    alert("Voice recognition is not supported in this browser yet.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    alert("JARVIS is listening, sir.");
+  };
+
+  recognition.onresult = (event) => {
+    const command = event.results[0][0].transcript;
+    alert("I heard: " + command);
+  };
+
+  recognition.onerror = () => {
+    alert("Microphone error. Please check Safari permissions.");
+  };
+
+  recognition.start();
+}
+</script></body>
 </html>
