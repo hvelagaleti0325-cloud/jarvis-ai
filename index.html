@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>J.A.R.V.I.S</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020914;color:#8edcff;
+ font-family:Arial,sans-serif;overflow:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at center,#092b48 0%,#020914 65%,#01040a 100%);
+}
+header{
+ position:absolute;top:20px;left:0;right:0;text-align:center;
+ letter-spacing:7px;font-size:20px;text-shadow:0 0 15px #00aaff;
+}
+#status{font-size:10px;letter-spacing:3px;color:#54bfff;margin-top:9px}
+main{position:absolute;inset:80px 0 90px;display:grid;place-items:center}
+.core{
+ width:min(68vw,330px);aspect-ratio:1;position:relative;
+ display:grid;place-items:center;transition:transform .12s linear;
+}
+.ring{
+ position:absolute;border-radius:50%;border:1px solid #168dca;
+ box-shadow:0 0 12px #007fc9,inset 0 0 12px #007fc9;
+}
+.r1{inset:0;border-style:dashed;animation:spin 25s linear infinite}
+.r2{inset:9%;border-width:2px;animation:spin 14s linear infinite reverse}
+.r3{inset:19%;border-style:dotted;animation:spin 9s linear infinite}
+.r4{inset:29%;border-color:#5ddcff;box-shadow:0 0 35px #008cff,inset 0 0 30px #008cff}
+.center{
+ width:32%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#d5faff 0%,#38bfff 15%,#0068bd 45%,#021b39 75%);
+ box-shadow:0 0 25px #00aaff,0 0 65px #0077ff;
+ animation:pulse 2s ease-in-out infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.5)}}
+.panel{
+ position:absolute;border:1px solid #167cb2;
+ background:#061b2ccc;padding:12px;
+ box-shadow:0 0 15px #0069a0;
+ font-size:10px;letter-spacing:2px;
+}
+.left{left:4%;top:12%;width:135px}
+.right{right:4%;top:18%;width:135px}
+.bottom{bottom:3%;left:50%;transform:translateX(-50%);width:80%;text-align:center}
+.value{font-size:17px;color:#d3f7ff;margin-top:8px}
+button{
+ background:#062744;color:#9ce7ff;border:1px solid #26a9ef;
+ border-radius:5px;padding:13px 18px;font-size:12px;
+ letter-spacing:2px;box-shadow:0 0 12px #006db0;
+}
+.controls{
+ position:absolute;bottom:22px;left:0;right:0;
+ display:flex;justify-content:center;gap:12px;flex-wrap:wrap;
+}
+#camera{display:none}
+#message{font-size:12px;color:#c4f2ff;margin-top:8px}
+@media(max-width:600px){
+ .panel{font-size:8px;width:105px;padding:8px}
+ .left{left:2%}.right{right:2%}
+ header{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header>
+ J.A.R.V.I.S
+ <div id="status">PERSONAL AI SYSTEM · STANDBY</div>
+</header>
+
+<main>
+ <div class="panel left">
+  SYSTEM STATUS
+  <div class="value" id="system">ONLINE</div>
+  <p>INTERFACE: ACTIVE</p>
+  <p>AI CORE: READY</p>
+ </div>
+
+ <div class="panel right">
+  HOLOGRAPHIC HUD
+  <div class="value" id="tracking">IDLE</div>
+  <p>HAND TRACKING</p>
+  <p id="gesture">WAITING</p>
+ </div>
+
+ <div class="core" id="core">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+  <div class="ring r4"></div>
+  <div class="center"></div>
+ </div>
+
+ <div class="panel bottom">
+  <div>WELCOME TO YOUR PERSONAL ASSISTANT</div>
+  <div class="value" id="message">AWAITING YOUR COMMAND, SIR</div>
+ </div>
+</main>
+
+<div class="controls">
+ <button id="start">ACTIVATE CAMERA</button>
+ <button id="reset">RESET HUD</button>
+</div>
+<video id="camera" autoplay playsinline muted></video>
+
+<script type="module">
+import {FilesetResolver,HandLandmarker}
+from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+
+const status=document.getElementById("status");
+const tracking=document.getElementById("tracking");
+const gesture=document.getElementById("gesture");
+const core=document.getElementById("core");
+const video=document.getElementById("camera");
+let landmarker=null,stream=null,lastTime=-1;
+
+document.getElementById("start").onclick=async()=>{
+ try{
+ status.textContent="INITIALIZING CAMERA...";
+ stream=await navigator.mediaDevices.getUserMedia({
+  video:{facingMode:"user"},audio:false
+ });
+ video.srcObject=stream;
+ await video.play();
+
+ const vision=await FilesetResolver.forVisionTasks(
+ "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+ );
+ landmarker=await HandLandmarker.createFromOptions(vision,{
+  baseOptions:{
+   modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+  },
+  runningMode:"VIDEO",numHands:1
+ });
+ status.textContent="CAMERA ONLINE · JARVIS ACTIVE";
+ tracking.textContent="SEARCHING";
+ detect();
+ }catch(e){
+ status.textContent="CAMERA ERROR · CHECK PERMISSIONS";
+ tracking.textContent=e.message;
+ }
+};
+
+function detect(){
+ if(!landmarker||video.readyState<2){
+  requestAnimationFrame(detect);return;
+ }
+ if(video.currentTime!==lastTime){
+  lastTime=video.currentTime;
+  const result=landmarker.detectForVideo(video,performance.now());
+  if(result.landmarks.length){
+   const hand=result.landmarks[0];
+   const finger=hand[8],thumb=hand[4];
+   const x=(.5-finger.x)*100;
+   const y=(finger.y-.5)*100;
+   core.style.transform=`translate(${x}px,${y}px)`;
+   tracking.textContent="HAND DETECTED";
+   const pinch=Math.hypot(finger.x-thumb.x,finger.y-thumb.y);
+   gesture.textContent=pinch<.06?"PINCH DETECTED":"MOVING";
+  }else{
+   tracking.textContent="SEARCHING";
+   gesture.textContent="NO HAND";
+  }
+ }
+ requestAnimationFrame(detect);
+}
+
+document.getElementById("reset").onclick=()=>{
+ core.style.transform="translate(0,0)";
+ gesture.textContent="RESET";
+};
+</script>
+</body>
+</html>
