@@ -221,9 +221,9 @@ function listenToJarvis() {
     alert("I heard: " + command);
   };
 
-  recognition.onerror = () => {
-    alert("Microphone error. Please check Safari permissions.");
-  };
+  recognition.onerror = (event) => {
+  alert("JARVIS error: " + event.error);
+};
 
   recognition.start();
 }
