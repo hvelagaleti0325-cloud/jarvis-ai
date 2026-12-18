@@ -222,10 +222,14 @@ function listenToJarvis() {
   };
 
   recognition.onerror = (event) => {
-  alert("JARVIS error: " + event.error);
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    "<h3>JARVIS ERROR: " + event.error + "</h3>"
+  );
 };
 
   recognition.start();
 }
-</script></body>
+</script>
+</body>
 </html>
