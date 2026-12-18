@@ -176,6 +176,21 @@ document.getElementById("reset").onclick=()=>{
  core.style.transform="translate(0,0)";
  gesture.textContent="RESET";
 };
+</script> 
+ <button onclick="speakJarvis()" style="position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:14px 24px;background:#009dff;color:white;border:1px solid #65caff;border-radius:30px;font-weight:bold;z-index:9999;">
+  TALK TO JARVIS
+</button>
+
+<script>
+function speakJarvis() {
+  const message = new SpeechSynthesisUtterance(
+    "Welcome back, sir. JARVIS system is online. All systems are functioning normally. How may I assist you today?"
+  );
+  message.lang = "en-GB";
+  message.rate = 0.9;
+  message.pitch = 0.7;
+  speechSynthesis.speak(message);
+}
 </script>
 </body>
 </html>
