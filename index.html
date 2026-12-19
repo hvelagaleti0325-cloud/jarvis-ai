@@ -3,533 +3,148 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>HRISHIKA AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRISHA | AI SYSTEM</title>
 
 <style>
 *{box-sizing:border-box}
-:root{
- --blue:#36cfff;
- --cyan:#9cefff;
- --deep:#020914;
-}
 body{
- margin:0;
- background:var(--deep);
- color:var(--cyan);
- font-family:Arial,sans-serif;
- overflow:hidden;
- min-height:100vh;
+ margin:0;background:#09030d;color:#ffe9fb;
+ font-family:Arial,sans-serif;overflow:hidden;
 }
 body:before{
- content:"";
- position:fixed;
- inset:0;
- pointer-events:none;
+ content:"";position:fixed;inset:0;pointer-events:none;
  background:
- radial-gradient(ellipse at 50% 45%,#0b3556 0%,#020914 65%,#01040a 100%);
+ radial-gradient(ellipse at center,#42103f 0%,#160817 38%,#08030c 75%);
 }
-body:after{
- content:"";
- position:fixed;
- inset:0;
- pointer-events:none;
- opacity:.18;
- background-image:
- linear-gradient(#168dca 1px,transparent 1px),
- linear-gradient(90deg,#168dca 1px,transparent 1px);
- background-size:45px 45px;
- mask-image:linear-gradient(transparent,black,transparent);
-}
+#app{position:relative;min-height:100vh;padding:18px}
 header{
- position:absolute;
- top:17px;
- left:0;
- right:0;
- text-align:center;
- z-index:5;
- letter-spacing:7px;
- font-size:22px;
- font-weight:bold;
- text-shadow:0 0 15px #00aaff;
+ display:flex;justify-content:space-between;align-items:center;
+ border-bottom:1px solid #ff8be655;padding:12px 4px;
 }
-#status{
- font-size:9px;
- letter-spacing:3px;
- color:stroke:#ff8be6;
- margin-top:9px;
-}
-main{
- position:absolute;
- inset:85px 0 120px;
- display:grid;
- place-items:center;
-}
+.logo{color:#ff8be6;font-size:25px;letter-spacing:7px;
+ text-shadow:0 0 18px #ff8be6}
+.status{font-size:10px;color:#ffb7ed;letter-spacing:2px}
+main{display:flex;align-items:center;justify-content:center;
+ min-height:72vh;position:relative}
 .core{
- width:min(55vw,300px);
- aspect-ratio:1;
- position:relative;
- display:grid;
- place-items:center;
- z-index:2;
- transition:transform .15s linear;
+ width:min(68vw,340px);aspect-ratio:1;border-radius:50%;
+ border:2px solid #ff8be6;position:relative;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 25px #ff8be688,inset 0 0 35px #ff8be633;
+ animation:pulse 3s infinite ease-in-out;
 }
-.ring{
- position:absolute;
- border-radius:50%;
- border:1px solid #168dca;
- box-shadow:0 0 12px #007fc9,inset 0 0 12px #007fc9;
+.core:before,.core:after{
+ content:"";position:absolute;inset:12px;border-radius:50%;
+ border:1px dashed #ff8be6;animation:spin 18s linear infinite;
 }
-.r1{inset:0;border-style:dashed;animation:spin 25s linear infinite}
-.r2{inset:9%;border-width:2px;animation:spin 14s linear infinite reverse}
-.r3{inset:19%;border-style:dotted;animation:spin 9s linear infinite}
-.r4{
- inset:29%;
- border-color:#5ddcff;
- box-shadow:0 0 35px #008cff,inset 0 0 30px #008cff;
+.core:after{inset:32px;border-style:solid;
+ border-color:#ff8be699;animation-direction:reverse;animation-duration:12s}
+.reactor{
+ width:38%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#fff 0%,#ffb7ed 12%,#ff39d0 38%,#80116e 70%);
+ box-shadow:0 0 25px #ff8be6,0 0 75px #ff39d0;
 }
-.center{
- width:32%;
- aspect-ratio:1;
- border-radius:50%;
- background:radial-gradient(circle,#e8ffff 0%,#38bfff 15%,#0068bd 45%,#021b39 75%);
- box-shadow:0 0 25px #00aaff,0 0 65px #0077ff;
- animation:pulse 2s ease-in-out infinite;
-}
+.ring{position:absolute;inset:-18px;border:1px solid #ff8be655;
+ border-radius:50%;transform:rotateX(65deg)}
+.ring.two{transform:rotateY(65deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{
- 50%{transform:scale(1.12);filter:brightness(1.5)}
-}
-
-/* Holographic blueprint */
-.blueprint{
- position:absolute;
- width:min(85vw,480px);
- height:310px;
- left:50%;
- top:50%;
- transform:translate(-50%,-50%);
- opacity:.65;
- z-index:1;
- pointer-events:none;
- filter:drop-shadow(0 0 8px #00bfff);
- animation:float 5s ease-in-out infinite;
-}
-.blueprint svg{
- width:100%;
- height:100%;
- overflow:visible;
-}
-.blueprint path,.blueprint circle,.blueprint line,
-.blueprint polygon,.blueprint ellipse{
- fill:none;
- stroke:#36cfff;
- stroke-width:1;
-}
-.blueprint .bright{stroke:#c5f8ff;stroke-width:1.5}
-.blueprint .dash{stroke-dasharray:5 5}
-.blueprint .spinshape{
- transform-origin:200px 150px;
- animation:spin 18s linear infinite;
-}
-@keyframes float{
- 50%{translate:0 -10px}
-}
-.scanline{
- position:absolute;
- left:0;
- right:0;
- top:0;
- height:2px;
- background:#6deaff;
- box-shadow:0 0 15px #00cfff;
- opacity:.5;
- animation:scan 5s linear infinite;
-}
-@keyframes scan{
- from{top:5%}
- to{top:95%}
-}
+@keyframes pulse{50%{box-shadow:0 0 55px #ff8be6aa,inset 0 0 50px #ff8be655}}
 .panel{
- position:absolute;
- border:1px solid #167cb2;
- background:rgba(3,23,43,.83);
- padding:11px;
- box-shadow:0 0 15px #0069a0;
- font-size:9px;
- letter-spacing:2px;
- z-index:3;
- backdrop-filter:blur(5px);
+ position:absolute;background:#200d26bb;border:1px solid #ff8be677;
+ border-radius:12px;padding:12px;font-size:11px;
+ box-shadow:0 0 15px #ff8be622;backdrop-filter:blur(8px);
 }
-.left{left:3%;top:12%;width:135px}
-.right{right:3%;top:17%;width:135px}
-.bottom{
- bottom:0;
- left:50%;
- transform:translateX(-50%);
- width:min(90%,420px);
- text-align:center;
-}
-.value{
- font-size:16px;
- color:#d3f7ff;
- margin-top:8px;
-}
-.small{
- font-size:9px;
- color:#5ebeea;
- line-height:1.8;
-}
-.controls{
- position:absolute;
- bottom:65px;
- left:0;
- right:0;
- display:flex;
- justify-content:center;
- gap:9px;
- flex-wrap:wrap;
- z-index:6;
-}
+.left{left:2%;top:12%}
+.right{right:2%;top:12%}
+.bottom{bottom:3%;left:50%;transform:translateX(-50%);
+ width:min(90%,420px);text-align:center}
+.panel h3{color:#ff8be6;font-size:11px;letter-spacing:2px}
 button{
- background:#062744;
- color:#9ce7ff;
- border:1px solid #26a9ef;
- border-radius:5px;
- padding:12px 14px;
- font-size:10px;
- letter-spacing:1px;
- box-shadow:0 0 12px #006db0;
- cursor:pointer;
+ background:#ff8be6;color:#24051f;border:0;border-radius:25px;
+ padding:12px 18px;font-weight:bold;margin:5px;cursor:pointer;
+ box-shadow:0 0 15px #ff8be677;
 }
-button:active{background:#0877b8}
-#camera{display:none}
-#message{
- font-size:12px;
- color:#c4f2ff;
- margin-top:8px;
- min-height:18px;
+button.secondary{background:transparent;color:#ffb7ed;
+ border:1px solid #ff8be6}
+#camera{
+ display:none;position:fixed;right:12px;bottom:12px;
+ width:140px;border:1px solid #ff8be6;border-radius:12px;
+ transform:scaleX(-1);z-index:5;
 }
-#command{
- position:absolute;
- bottom:17px;
- left:5%;
- width:90%;
- z-index:6;
- display:flex;
- gap:7px;
-}
-#command input{
- flex:1;
- min-width:0;
- background:#03172a;
- color:#b9f1ff;
- border:1px solid #168dca;
- border-radius:6px;
- padding:11px;
- outline:none;
-}
-#command button{padding:10px}
+#message{color:#ffb7ed;min-height:18px}
+footer{text-align:center;color:#a76b9c;font-size:9px;
+ letter-spacing:3px;padding:8px}
 @media(max-width:600px){
- .panel{font-size:7px;width:105px;padding:8px}
- .left{left:2%}
- .right{right:2%}
- header{font-size:18px}
- .core{width:48vw}
- .blueprint{width:100vw;height:260px}
- .value{font-size:13px}
+ .panel{font-size:9px;padding:8px}
+ .left{top:5%;left:1%}.right{top:5%;right:1%}
+ .core{width:65vw}
 }
 </style>
 </head>
 
 <body>
-
+<div id="app">
 <header>
- HRISHIKA
- <div id="status">PERSONAL AI SYSTEM · STANDBY</div>
+ <div class="logo">HRISHA</div>
+ <div class="status">● AI CORE STANDBY</div>
 </header>
 
 <main>
-
- <div class="blueprint">
-  <svg viewBox="0 0 400 300" aria-label="Holographic blueprint">
-   <g class="spinshape">
-    <circle cx="200" cy="150" r="125" class="dash"/>
-    <circle cx="200" cy="150" r="105"/>
-    <polygon points="200,30 305,90 305,210 200,270 95,210 95,90"/>
-    <ellipse cx="200" cy="150" rx="145" ry="45" transform="rotate(45 200 150)"/>
-    <ellipse cx="200" cy="150" rx="145" ry="45" transform="rotate(-45 200 150)"/>
-   </g>
-   <circle cx="200" cy="150" r="65" class="bright"/>
-   <circle cx="200" cy="150" r="48" class="dash"/>
-   <path d="M200 85 L200 215 M135 150 L265 150" class="bright"/>
-   <path d="M200 20 L200 55 M200 245 L200 280 M70 150 L110 150 M290 150 L330 150"/>
-   <path d="M110 60 L145 95 M290 60 L255 95 M110 240 L145 205 M290 240 L255 205"/>
-   <circle cx="200" cy="150" r="10" class="bright"/>
-   <path d="M25 25 L75 25 L75 35 M325 25 L375 25 L375 35 M25 275 L75 275 L75 265 M325 275 L375 275 L375 265"/>
-   <path d="M25 100 L60 100 M340 100 L375 100 M25 200 L60 200 M340 200 L375 200" class="dash"/>
-  </svg>
-  <div class="scanline"></div>
- </div>
-
  <div class="panel left">
-  SYSTEM STATUS
-  <div class="value" id="system">ONLINE</div>
-  <p>INTERFACE: ACTIVE</p>
-  <p>AI CORE: READY</p>
-  <p class="small">VERSION 2.0</p>
+  <h3>SYSTEM</h3>
+  <p>CORE: ONLINE</p>
+  <p>HUD: ACTIVE</p>
+  <p>VOICE: PENDING</p>
  </div>
 
  <div class="panel right">
-  HOLOGRAPHIC HUD
-  <div class="value" id="tracking">IDLE</div>
-  <p>HAND TRACKING</p>
-  <p id="gesture">WAITING</p>
-  <p class="small">BLUEPRINT: ACTIVE</p>
+  <h3>HOLOGRAM</h3>
+  <p>GESTURE: PENDING</p>
+  <p>CAMERA: STANDBY</p>
+  <p>NETWORK: READY</p>
  </div>
 
- <div class="core" id="core">
-  <div class="ring r1"></div>
-  <div class="ring r2"></div>
-  <div class="ring r3"></div>
-  <div class="ring r4"></div>
-  <div class="center"></div>
+ <div class="core">
+  <div class="ring"></div>
+  <div class="ring two"></div>
+  <div class="reactor"></div>
  </div>
 
  <div class="panel bottom">
-  <div>WELCOME TO HRISHIKA AI</div>
-  <div class="value" id="message">AWAITING YOUR COMMAND</div>
+  <h3>HRISHA AI INTERFACE</h3>
+  <div id="message">Initializing holographic interface...</div>
+  <button onclick="startCamera()">ACTIVATE CAMERA</button>
+  <button class="secondary" onclick="greet()">ACTIVATE HRISHA</button>
+  <video id="camera" autoplay playsinline muted></video>
  </div>
-
 </main>
 
-<div class="controls">
- <button id="speak">ACTIVATE VOICE</button>
- <button id="listen">🎙 LISTEN TO ME</button>
- <button id="start">ACTIVATE CAMERA</button>
- <button id="reset">RESET HUD</button>
+<footer>PERSONAL ARTIFICIAL INTELLIGENCE • ANKUSH PAWAR</footer>
 </div>
-
-<div id="command">
- <input id="typed" type="text" placeholder="Type a command for HRISHIKA...">
- <button id="send">SEND</button>
-</div>
-
-<video id="camera" autoplay playsinline muted></video>
 
 <script>
-const statusEl=document.getElementById("status");
-const messageEl=document.getElementById("message");
-const tracking=document.getElementById("tracking");
-const gesture=document.getElementById("gesture");
-const core=document.getElementById("core");
-const video=document.getElementById("camera");
-
-let landmarker=null;
-let stream=null;
-let lastTime=-1;
-
-function setMessage(text){
- messageEl.textContent=text;
+function greet(){
+ document.getElementById("message").textContent =
+ "Good evening. HRISHA systems are online. How may I assist you today?";
 }
-
-function speak(text){
- if(!("speechSynthesis" in window)){
-  setMessage("VOICE OUTPUT NOT AVAILABLE");
-  return;
- }
- speechSynthesis.cancel();
-
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang="en-IN";
- utterance.rate=0.92;
- utterance.pitch=1.12;
-
- const voices=speechSynthesis.getVoices();
- const femaleVoice=voices.find(v=>
-  /female|samantha|karen|moira|tessa|serena|ava|siri/i.test(v.name)
- );
- if(femaleVoice) utterance.voice=femaleVoice;
-
- utterance.onstart=()=>{
-  statusEl.textContent="HRISHIKA SPEAKING";
-  core.style.filter="brightness(1.5)";
- };
- utterance.onend=()=>{
-  statusEl.textContent="PERSONAL AI SYSTEM · ONLINE";
-  core.style.filter="";
- };
- speechSynthesis.speak(utterance);
-}
-
-document.getElementById("speak").onclick=()=>{
- speak("Hello. I am Hrishika. Your personal AI system is online. All available systems are ready. How may I assist you?");
-};
-
-function respond(command){
- const text=command.toLowerCase().trim();
- setMessage("COMMAND: "+command);
-
- if(text.includes("hello")||text.includes("hi hrishika")){
-  speak("Hello. I am here. How can I help you?");
- }else if(text.includes("your name")||text.includes("who are you")){
-  speak("I am Hrishika, your personal AI assistant.");
- }else if(text.includes("how are you")){
-  speak("All systems are functioning normally. Thank you for asking.");
- }else if(text.includes("time")){
-  speak("The current time is "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}));
- }else if(text.includes("date")){
-  speak("Today is "+new Date().toLocaleDateString("en-IN",{dateStyle:"full"}));
- }else if(text.includes("status")||text.includes("system")){
-  speak("All interface systems are online. Holographic display is active.");
- }else if(text.includes("thank")){
-  speak("Always happy to assist.");
- }else if(text.includes("stop speaking")||text.includes("quiet")){
-  speechSynthesis.cancel();
-  setMessage("VOICE OUTPUT STOPPED");
- }else{
-  speak("I heard you say "+command+". I am still learning how to perform that task.");
- }
-}
-
-document.getElementById("send").onclick=()=>{
- const input=document.getElementById("typed");
- if(!input.value.trim()) return;
- respond(input.value);
- input.value="";
-};
-
-document.getElementById("typed").addEventListener("keydown",e=>{
- if(e.key==="Enter") document.getElementById("send").click();
-});
-
-document.getElementById("listen").onclick=()=>{
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-
- if(!Recognition){
-  statusEl.textContent="VOICE INPUT NOT SUPPORTED";
-  setMessage("Safari may not support browser speech recognition.");
-  alert("Voice recognition is not supported by this browser. You can still type commands below.");
-  return;
- }
-
+async function startCamera(){
+ const video=document.getElementById("camera");
+ const message=document.getElementById("message");
  try{
-  const recognition=new Recognition();
-  recognition.lang="en-IN";
-  recognition.continuous=false;
-  recognition.interimResults=false;
-
-  recognition.onstart=()=>{
-   statusEl.textContent="HRISHIKA IS LISTENING";
-   setMessage("LISTENING... SPEAK NOW");
-  };
-
-  recognition.onresult=event=>{
-   const command=event.results[0][0].transcript;
-   setMessage("I HEARD: "+command);
-   respond(command);
-  };
-
-  recognition.onerror=event=>{
-   statusEl.textContent="VOICE INPUT ERROR";
-   setMessage("MICROPHONE: "+event.error);
-  };
-
-  recognition.onend=()=>{
-   if(statusEl.textContent==="HRISHIKA IS LISTENING"){
-    statusEl.textContent="PERSONAL AI SYSTEM · ONLINE";
-   }
-  };
-
-  recognition.start();
- }catch(error){
-  statusEl.textContent="VOICE INPUT ERROR";
-  setMessage(error.message);
- }
-};
-
-document.getElementById("reset").onclick=()=>{
- core.style.transform="translate(0,0)";
- gesture.textContent="RESET";
- setMessage("HOLOGRAPHIC DISPLAY RESET");
-};
-
-document.getElementById("start").onclick=async()=>{
- try{
-  statusEl.textContent="INITIALIZING CAMERA";
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-   throw new Error("Camera access is unavailable. Open the HTTPS website in Safari.");
-  }
-
-  stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:"user"},
-   audio:false
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"user"},audio:false
   });
-
   video.srcObject=stream;
-  await video.play();
-
-  const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
-  const fileset=await vision.FilesetResolver.forVisionTasks(
-   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-  );
-
-  landmarker=await vision.HandLandmarker.createFromOptions(fileset,{
-   baseOptions:{
-    modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
-   },
-   runningMode:"VIDEO",
-   numHands:1
-  });
-
-  statusEl.textContent="CAMERA ONLINE · HRISHIKA ACTIVE";
-  tracking.textContent="SEARCHING";
-  detect();
+  video.style.display="block";
+  message.textContent="Front camera online. Gesture system awaiting activation.";
  }catch(error){
-  statusEl.textContent="CAMERA ERROR";
-  tracking.textContent="NOT AVAILABLE";
-  setMessage(error.message);
+  message.textContent="Camera unavailable. Please check browser permission.";
  }
-};
-
-function detect(){
- if(!landmarker||video.readyState<2){
-  requestAnimationFrame(detect);
-  return;
- }
-
- if(video.currentTime!==lastTime){
-  lastTime=video.currentTime;
-  const result=landmarker.detectForVideo(video,performance.now());
-
-  if(result.landmarks.length){
-   const hand=result.landmarks[0];
-   const finger=hand[8];
-   const thumb=hand[4];
-   const x=(.5-finger.x)*65;
-   const y=(finger.y-.5)*65;
-
-   core.style.transform=`translate(${x}px,${y}px)`;
-   tracking.textContent="HAND DETECTED";
-
-   const pinch=Math.hypot(finger.x-thumb.x,finger.y-thumb.y);
-   gesture.textContent=pinch<.06?"PINCH DETECTED":"MOVING";
-  }else{
-   tracking.textContent="SEARCHING";
-   gesture.textContent="NO HAND";
-   core.style.transform="translate(0,0)";
-  }
- }
- requestAnimationFrame(detect);
 }
-
-speechSynthesis?.getVoices?.();
-if("speechSynthesis" in window){
- speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
-}
-
-statusEl.textContent="PERSONAL AI SYSTEM · ONLINE";
+window.addEventListener("load",()=>{
+ setTimeout(greet,1800);
+});
 </script>
-
 </body>
 </html>
