@@ -140,6 +140,7 @@ async function respond(raw){
    answer=data.reply.trim();
   }catch(error){
    answer=error.name==='AbortError'?'HRISHA is taking too long to respond. Please try once more.':'I could not reach my AI service: '+error.message+'. Please try again.';
+   setMessage(answer);return false;
   }
  }
  setMessage(answer);speak(answer);
