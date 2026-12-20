@@ -44,10 +44,12 @@ button:active{background:#b52c83}button:disabled{opacity:.45}
 <div class="core" id="core"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div class="center"></div></div>
 <div class="panel bottom"><div>WELCOME TO HRISHA</div><div id="message">READY WHEN YOU ARE.</div></div>
 </main>
-<div class="controls"><select id="language" aria-label="Conversation language" style="background:#21091d;color:#ffe0f5;border:1px solid #f05abd;border-radius:7px;padding:10px;font-size:10px"><option value="auto">AUTO LANGUAGE</option><option value="en-IN">ENGLISH</option><option value="hi-IN">हिन्दी</option><option value="mr-IN">मराठी</option><option value="te-IN">తెలుగు</option></select><button id="speak">ACTIVATE VOICE</button><button id="listen">🎙 LISTEN</button><button id="start">ACTIVATE HAND CONTROL</button><button id="reset">RESET HUD</button></div>
-<div id="command"><input id="typed" autocomplete="off" placeholder="Ask HRISHA something…"><button id="send">SEND</button></div>
+<div class="controls"><select id="language" aria-label="Conversation language" style="background:#21091d;color:#ffe0f5;border:1px solid #f05abd;border-radius:7px;padding:10px;font-size:10px"><option value="auto">AUTO LANGUAGE</option><option value="en-IN">ENGLISH</option><option value="hi-IN">हिन्दी</option><option value="mr-IN">मराठी</option><option value="te-IN">తెలుగు</option></select><button type="button" id="speak">ACTIVATE VOICE</button><button type="button" id="listen">🎙 LISTEN</button><button type="button" id="start">ACTIVATE HAND CONTROL</button><button type="button" id="reset">RESET HUD</button></div>
+<div id="command"><input id="typed" autocomplete="off" placeholder="Ask HRISHA something…"><button type="button" id="send">SEND</button></div>
 <video id="camera" autoplay playsinline muted></video><div id="pointer"></div>
 <script>
+window.addEventListener('error',event=>{const m=document.getElementById('message');if(m)m.textContent='INTERFACE ERROR: '+(event.message||'Please reload HRISHA.');});
+window.addEventListener('unhandledrejection',event=>{const m=document.getElementById('message');if(m)m.textContent='ACTION ERROR: '+(event.reason?.message||String(event.reason||'Please try again.'));});
 const $=id=>document.getElementById(id),statusEl=$('status'),messageEl=$('message'),core=$('core'),video=$('camera'),pointer=$('pointer');
 let landmarker=null,stream=null,raf=0,lastVideoTime=-1,recognition=null;
 function sayStatus(s){statusEl.textContent=s}
