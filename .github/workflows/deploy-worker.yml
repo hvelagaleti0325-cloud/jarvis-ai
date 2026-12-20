@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "worker.js"
+      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
 permissions:
@@ -23,4 +24,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          command: deploy worker.js --name risha-ai-2026
+          command: deploy worker.js --name risha-ai-2026 --compatibility-date=2026-12-21
