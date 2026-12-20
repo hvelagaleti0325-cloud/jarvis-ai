@@ -6,29 +6,29 @@
 <meta name="theme-color" content="#020914">
 <title>HRISHA — Personal AI</title>
 <style>
-:root{color-scheme:dark;--cyan:#69e5ff;--pink:#ff75d8;--bg:#020914}
+:root{color-scheme:dark;--cyan:#ff9ce5;--pink:#ff75d8;--bg:#020914}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0b3556 0%,#020914 62%,#01040a 100%);color:#c9f6ff;font-family:system-ui,-apple-system,sans-serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:linear-gradient(#168dca 1px,transparent 1px),linear-gradient(90deg,#168dca 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000,transparent)}
-header{position:absolute;z-index:4;top:max(16px,env(safe-area-inset-top));width:100%;text-align:center;letter-spacing:7px;font-weight:800;font-size:clamp(18px,4vw,26px);text-shadow:0 0 18px #00aaff}
+body{margin:0;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#42102f 0%,#020914 62%,#01040a 100%);color:#ffe0f5;font-family:system-ui,-apple-system,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:linear-gradient(#b83280 1px,transparent 1px),linear-gradient(90deg,#b83280 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000,transparent)}
+header{position:absolute;z-index:4;top:max(16px,env(safe-area-inset-top));width:100%;text-align:center;letter-spacing:7px;font-weight:800;font-size:clamp(18px,4vw,26px);text-shadow:0 0 18px #ff3eb5}
 #status{font-size:9px;letter-spacing:3px;color:var(--pink);margin-top:8px}
 main{position:absolute;inset:90px 0 155px;display:grid;place-items:center}
 .core{width:min(52vw,290px);aspect-ratio:1;position:relative;display:grid;place-items:center;z-index:2;transition:transform .12s linear}
-.ring{position:absolute;border-radius:50%;border:1px solid #168dca;box-shadow:0 0 12px #007fc9,inset 0 0 12px #007fc9}
-.r1{inset:0;border-style:dashed;animation:spin 25s linear infinite}.r2{inset:10%;border-width:2px;animation:spin 14s linear infinite reverse}.r3{inset:20%;border-style:dotted;animation:spin 9s linear infinite}.r4{inset:30%;border-color:#5ddcff;box-shadow:0 0 35px #008cff,inset 0 0 30px #008cff}
-.center{width:32%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e8ffff 0%,#38bfff 15%,#0068bd 45%,#021b39 75%);box-shadow:0 0 25px #00aaff,0 0 65px #0077ff;animation:pulse 2s ease-in-out infinite}
+.ring{position:absolute;border-radius:50%;border:1px solid #b83280;box-shadow:0 0 12px #d92b9b,inset 0 0 12px #d92b9b}
+.r1{inset:0;border-style:dashed;animation:spin 25s linear infinite}.r2{inset:10%;border-width:2px;animation:spin 14s linear infinite reverse}.r3{inset:20%;border-style:dotted;animation:spin 9s linear infinite}.r4{inset:30%;border-color:#ff9ce5;box-shadow:0 0 35px #ff38b8,inset 0 0 30px #ff38b8}
+.center{width:32%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e8ffff 0%,#38bfff 15%,#0068bd 45%,#021b39 75%);box-shadow:0 0 25px #ff3eb5,0 0 65px #0077ff;animation:pulse 2s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.5)}}
 .blueprint{position:absolute;width:min(85vw,480px);height:310px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.58;z-index:1;pointer-events:none;filter:drop-shadow(0 0 8px #00bfff)}
-.blueprint svg{width:100%;height:100%}.blueprint path,.blueprint circle,.blueprint line,.blueprint polygon,.blueprint ellipse{fill:none;stroke:#36cfff;stroke-width:1}.blueprint .bright{stroke:#c5f8ff;stroke-width:1.5}.blueprint .dash{stroke-dasharray:5 5}.spinshape{transform-origin:200px 150px;animation:spin 18s linear infinite}
-.panel{position:absolute;border:1px solid #167cb2;background:#03172acc;padding:10px;box-shadow:0 0 15px #0069a0;font-size:9px;letter-spacing:1.5px;z-index:3;backdrop-filter:blur(5px)}
-.left{left:3%;top:12%;width:130px}.right{right:3%;top:17%;width:130px}.value{font-size:14px;color:#e0faff;margin-top:7px}.small{font-size:8px;color:#5ebeea;line-height:1.7}
+.blueprint svg{width:100%;height:100%}.blueprint path,.blueprint circle,.blueprint line,.blueprint polygon,.blueprint ellipse{fill:none;stroke:#ff78d6;stroke-width:1}.blueprint .bright{stroke:#ffe1f5;stroke-width:1.5}.blueprint .dash{stroke-dasharray:5 5}.spinshape{transform-origin:200px 150px;animation:spin 18s linear infinite}
+.panel{position:absolute;border:1px solid #a82b78;background:#21091dcc;padding:10px;box-shadow:0 0 15px #a82475;font-size:9px;letter-spacing:1.5px;z-index:3;backdrop-filter:blur(5px)}
+.left{left:3%;top:12%;width:130px}.right{right:3%;top:17%;width:130px}.value{font-size:14px;color:#ffe5f6;margin-top:7px}.small{font-size:8px;color:#e78ac8;line-height:1.7}
 .bottom{bottom:0;left:50%;transform:translateX(-50%);width:min(90%,440px);text-align:center}
-#message{font-size:12px;color:#c4f2ff;margin-top:8px;min-height:20px;letter-spacing:.3px}
+#message{font-size:12px;color:#ffe0f5;margin-top:8px;min-height:20px;letter-spacing:.3px}
 .controls{position:absolute;bottom:77px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:6;padding:0 10px}
-button{background:#062744;color:#b9efff;border:1px solid #26a9ef;border-radius:7px;padding:11px 13px;font-size:10px;letter-spacing:.7px;box-shadow:0 0 12px #006db0;cursor:pointer}
-button:active{background:#0877b8}button:disabled{opacity:.45}
+button{background:#3a1230;color:#ffe0f5;border:1px solid #f05abd;border-radius:7px;padding:11px 13px;font-size:10px;letter-spacing:.7px;box-shadow:0 0 12px #a82475;cursor:pointer}
+button:active{background:#b52c83}button:disabled{opacity:.45}
 #command{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:4%;width:92%;z-index:6;display:flex;gap:7px}
-#typed{flex:1;min-width:0;background:#03172a;color:#b9f1ff;border:1px solid #168dca;border-radius:7px;padding:12px;outline:none;font-size:14px}
+#typed{flex:1;min-width:0;background:#21091d;color:#ffe0f5;border:1px solid #b83280;border-radius:7px;padding:12px;outline:none;font-size:14px}
 #camera{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 #pointer{position:fixed;z-index:10;width:18px;height:18px;border:2px solid var(--pink);border-radius:50%;box-shadow:0 0 10px var(--pink),0 0 24px var(--pink);display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #pointer:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--pink)}
