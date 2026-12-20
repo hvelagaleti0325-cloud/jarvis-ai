@@ -61,32 +61,46 @@ function detectReplyLanguage(text){
  return 'en-IN';
 }
 function speechText(text){
- return String(text)
-  .replace(/https?:\\/\\/\\S+/g,'')
-  .replace(/[*_~`#>]/g,'')
-  .replace(/^\\s*[-•]+\\s*/gm,'')
-  .replace(/^\\s*\\d+[.)]\\s*/gm,'')
-  .replace(/\\p{Extended_Pictographic}/gu,'')
-  .replace(/\\s+/g,' ').trim();
+ return String(text).replace(/https?:\\/\\/\\S+/g,'').replace(/[*_~`#>]/g,'').replace(/^\\s*[-•]+\\s*/gm,'').replace(/^\\s*\\d+[.)]\\s*/gm,'').replace(/\\p{Extended_Pictographic}/gu,'').replace(/\\s+/g,' ').trim();
 }
-function speak(text){
+function femaleVoiceFor(lang,voices){
+ const prefix=lang.toLowerCase().split('-')[0];
+ const matches=voices.filter(v=>v.lang.toLowerCase().startsWith(prefix));
+ const preferred={
+  'mr':['ananya'],
+  'hi':['kiyara','lekha'],
+  'en':['samantha','ava','karen','moira','tessa','serena','siri'],
+  'te':['siri']
+ }[prefix]||[];
+ for(const name of preferred){const found=matches.find(v=>v.name.toLowerCase().includes(name));if(found)return found}
+ return null;
+}
+async function speak(text){
  if(!('speechSynthesis'in window)){setMessage('Speech output is not supported in this browser.');return}
  const clean=speechText(text);if(!clean){setMessage('There is no speakable text in this reply.');return}
- speechSynthesis.cancel();const lang=detectReplyLanguage(text);
- const sentences=clean.match(/[^.!?।]+[.!?।]?/g)||[clean];
+ speechSynthesis.cancel();
+ const lang=detectReplyLanguage(text);
+ let voices=speechSynthesis.getVoices();
+ if(!voices.length)voices=await new Promise(resolve=>{
+  let done=false;const finish=()=>{if(done)return;done=true;speechSynthesis.removeEventListener('voiceschanged',finish);resolve(speechSynthesis.getVoices())};
+  speechSynthesis.addEventListener('voiceschanged',finish);setTimeout(finish,1800);
+ });
+ const voice=femaleVoiceFor(lang,voices);
+ if(!voice){
+  sayStatus('VOICE NOT INSTALLED');
+  setMessage('I can write in this language, but a matching female '+lang+' voice is not installed on this iPad. Open Settings > Accessibility > Read & Speak > Voices and download a female voice for this language. I will not switch to a male voice.');
+  return;
+ }
  const chunks=[];let part='';
- for(const sentence of sentences){if((part+' '+sentence).length>180&&part){chunks.push(part.trim());part=sentence}else part+=' '+sentence}
+ for(const sentence of (clean.match(/[^.!?।]+[.!?।]?/g)||[clean])){if((part+' '+sentence).length>180&&part){chunks.push(part.trim());part=sentence}else part+=' '+sentence}
  if(part.trim())chunks.push(part.trim());
  let index=0;
- const voices=speechSynthesis.getVoices();
- const prefix=lang.toLowerCase().split('-')[0];
- const voice=voices.find(x=>x.lang.toLowerCase().startsWith(prefix+'-'))||voices.find(x=>x.lang.toLowerCase()===lang.toLowerCase());
  function next(){
   if(index>=chunks.length){sayStatus('PERSONAL AI SYSTEM · ONLINE');core.style.filter='';return}
-  const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang=lang;u.rate=1;u.pitch=1.1;if(voice)u.voice=voice;
+  const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang=lang;u.voice=voice;u.rate=1;u.pitch=1.12;
   u.onstart=()=>{sayStatus('HRISHA SPEAKING');core.style.filter='brightness(1.5)'};
   u.onend=next;
-  u.onerror=()=>{sayStatus('VOICE OUTPUT ISSUE');core.style.filter='';setMessage('This iPad may not have a '+lang+' voice installed. The written reply is still available.')};
+  u.onerror=()=>{sayStatus('VOICE OUTPUT ISSUE');core.style.filter='';setMessage('The selected '+lang+' voice could not speak. Check that the voice is downloaded in iPad Settings > Accessibility > Read & Speak > Voices.')};
   speechSynthesis.speak(u);
  }
  next();
