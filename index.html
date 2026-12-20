@@ -16,9 +16,9 @@ main{position:absolute;inset:90px 0 155px;display:grid;place-items:center}
 .core{width:min(52vw,290px);aspect-ratio:1;position:relative;display:grid;place-items:center;z-index:2;transition:transform .12s linear}
 .ring{position:absolute;border-radius:50%;border:1px solid #b83280;box-shadow:0 0 12px #d92b9b,inset 0 0 12px #d92b9b}
 .r1{inset:0;border-style:dashed;animation:spin 25s linear infinite}.r2{inset:10%;border-width:2px;animation:spin 14s linear infinite reverse}.r3{inset:20%;border-style:dotted;animation:spin 9s linear infinite}.r4{inset:30%;border-color:#ff9ce5;box-shadow:0 0 35px #ff38b8,inset 0 0 30px #ff38b8}
-.center{width:32%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e8ffff 0%,#38bfff 15%,#0068bd 45%,#021b39 75%);box-shadow:0 0 25px #ff3eb5,0 0 65px #0077ff;animation:pulse 2s ease-in-out infinite}
+.center{width:32%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff0fb 0%,#ff9ce5 15%,#e832aa 45%,#3a0b36 75%);box-shadow:0 0 25px #ff3eb5,0 0 65px #ff38b8;animation:pulse 2s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.5)}}
-.blueprint{position:absolute;width:min(85vw,480px);height:310px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.58;z-index:1;pointer-events:none;filter:drop-shadow(0 0 8px #00bfff)}
+.blueprint{position:absolute;width:min(85vw,480px);height:310px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.58;z-index:1;pointer-events:none;filter:drop-shadow(0 0 8px #ff3eb5)}
 .blueprint svg{width:100%;height:100%}.blueprint path,.blueprint circle,.blueprint line,.blueprint polygon,.blueprint ellipse{fill:none;stroke:#ff78d6;stroke-width:1}.blueprint .bright{stroke:#ffe1f5;stroke-width:1.5}.blueprint .dash{stroke-dasharray:5 5}.spinshape{transform-origin:200px 150px;animation:spin 18s linear infinite}
 .panel{position:absolute;border:1px solid #a82b78;background:#21091dcc;padding:10px;box-shadow:0 0 15px #a82475;font-size:9px;letter-spacing:1.5px;z-index:3;backdrop-filter:blur(5px)}
 .left{left:3%;top:12%;width:130px}.right{right:3%;top:17%;width:130px}.value{font-size:14px;color:#ffe5f6;margin-top:7px}.small{font-size:8px;color:#e78ac8;line-height:1.7}
@@ -58,19 +58,35 @@ function speak(text){
  const choose=()=>{const vs=speechSynthesis.getVoices();const v=vs.find(x=>/samantha|ava|karen|moira|tessa|serena|female/i.test(x.name))||vs.find(x=>x.lang==='en-IN');if(v)u.voice=v};
  choose();u.onstart=()=>{sayStatus('HRISHA SPEAKING');core.style.filter='brightness(1.5)'};u.onend=()=>{sayStatus('PERSONAL AI SYSTEM · ONLINE');core.style.filter=''};u.onerror=()=>{sayStatus('VOICE OUTPUT ISSUE');core.style.filter=''};speechSynthesis.speak(u);
 }
-function respond(raw){
+async function respond(raw){
  const q=raw.trim(),t=q.toLowerCase();if(!q)return;setMessage('YOU: '+q);
  let answer;
  if(/who (built|created|made) you|who is your (creator|developer)|who made you/.test(t))answer='Ankush Pawar built me.';
  else if(/your name|who are you/.test(t))answer='I am HRISHA, your personal AI assistant.';
- else if(/^(hi|hello|hey)\b/.test(t))answer='Hey! I am here. What can I help you with?';
+ else if(/^(hi|hello|hey)\\b/.test(t))answer='Hey! I am here. What can I help you with?';
  else if(/how are you/.test(t))answer='I am doing great. All my interface systems are online.';
  else if(/time/.test(t))answer='The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
  else if(/date|today/.test(t))answer='Today is '+new Date().toLocaleDateString('en-IN',{dateStyle:'full'});
  else if(/system|status/.test(t))answer='My interface and holographic core are online. Hand tracking can be activated with the camera button.';
  else if(/stop|be quiet|silence/.test(t)){speechSynthesis.cancel();setMessage('VOICE STOPPED');return}
- else if(/help|what can you do/.test(t))answer='I can speak, respond to basic commands, tell you the time and date, and track your hand when camera access is enabled. Internet AI needs a secure AI service connection.';
- else answer='I heard you say: '+q+'. My full internet AI brain is not connected yet, so I cannot answer that reliably. I can still help with basic commands.';
+ else if(/help|what can you do/.test(t))answer='I can answer questions using my internet AI service, speak responses, tell you the time and date, and track your hand when camera access is enabled.';
+ else {
+  try{
+   sayStatus('HRISHA THINKING');
+   setMessage('HRISHA IS THINKING...');
+   const response=await fetch('https://risha-ai-2026.hvelagaleti0325.workers.dev/',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:q})
+   });
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'AI service error ('+response.status+')');
+   if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('The AI service returned an empty reply.');
+   answer=data.reply.trim();
+  }catch(error){
+   answer='I could not reach my AI service: '+error.message+'. Please try again.';
+  }
+ }
  setMessage(answer);speak(answer);
 }
 $('speak').onclick=()=>speak('Hello. I am Hrisha. Your personal AI system is online. How may I assist you?');
