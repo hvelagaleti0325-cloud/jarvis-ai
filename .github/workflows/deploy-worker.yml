@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - "worker.js"
-      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
 permissions:
