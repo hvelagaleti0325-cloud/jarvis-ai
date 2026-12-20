@@ -123,23 +123,37 @@ async function respond(raw){
   try{
    sayStatus('HRISHA THINKING');
    setMessage('HRISHA IS THINKING...');
-   const response=await fetch('https://risha-ai-2026.hvelagaleti0325.workers.dev/',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message:(selectedLanguage()==='auto'?'You are HRISHA, a friendly female personal assistant. Detect the language used in the user's message and reply in that same language (Hindi, Marathi, Telugu or English). Use plain natural conversational sentences only. Do not use emojis, markdown, headings, bullet points, numbered lists, tables, asterisks or decorative symbols. Keep the reply concise and easy to speak aloud. ':('You are HRISHA, a friendly female personal assistant. Reply in natural conversational '+({'en-IN':'English','hi-IN':'Hindi','mr-IN':'Marathi','te-IN':'Telugu'}[selectedLanguage()])+' only. Use plain sentences for speech. No emojis, markdown, headings, bullet points, numbered lists or decorative symbols. Keep it concise. '))+q})
-   });
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),25000);
+   let response;
+   try{
+    response=await fetch('https://risha-ai-2026.hvelagaleti0325.workers.dev/',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     signal:controller.signal,
+     body:JSON.stringify({message:(selectedLanguage()==='auto'?'You are HRISHA, a friendly female personal assistant. Detect the language used in the user's message and reply in that same language (Hindi, Marathi, Telugu or English). Use plain natural conversational sentences only. Do not use emojis, markdown, headings, bullet points, numbered lists, tables, asterisks or decorative symbols. Keep the reply concise and easy to speak aloud. ':('You are HRISHA, a friendly female personal assistant. Reply in natural conversational '+({'en-IN':'English','hi-IN':'Hindi','mr-IN':'Marathi','te-IN':'Telugu'}[selectedLanguage()])+' only. Use plain sentences for speech. No emojis, markdown, headings, bullet points, numbered lists or decorative symbols. Keep it concise. '))+q})
+    });
+   }finally{clearTimeout(timeout)}
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'AI service error ('+response.status+')');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('The AI service returned an empty reply.');
    answer=data.reply.trim();
   }catch(error){
-   answer='I could not reach my AI service: '+error.message+'. Please try again.';
+   answer=error.name==='AbortError'?'HRISHA is taking too long to respond. Please try once more.':'I could not reach my AI service: '+error.message+'. Please try again.';
   }
  }
  setMessage(answer);speak(answer);
+ return true;
 }
 $('speak').onclick=()=>speak('Hello. I am Hrisha. Your personal AI system is online. How may I assist you?');
-$('send').onclick=()=>{const el=$('typed');respond(el.value);el.value=''};
+$('send').onclick=async()=>{
+ const el=$('typed'),btn=$('send'),q=el.value.trim();
+ if(!q){setMessage('TYPE A MESSAGE FIRST.');return}
+ btn.disabled=true;btn.textContent='SENDING…';
+ try{const sent=await respond(q);if(sent!==false)el.value=''}
+ catch(error){setMessage('SEND ERROR: '+(error.message||'Please try again.'))}
+ finally{btn.disabled=false;btn.textContent='SEND'}
+};
 $('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
 $('listen').onclick=()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
