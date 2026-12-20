@@ -61,7 +61,7 @@ function detectReplyLanguage(text){
  return 'en-IN';
 }
 function speechText(text){
- return String(text).replace(/https?:\\/\\/\\S+/g,'').replace(/[*_~`#>]/g,'').replace(/^\\s*[-•]+\\s*/gm,'').replace(/^\\s*\\d+[.)]\\s*/gm,'').replace(/\\p{Extended_Pictographic}/gu,'').replace(/\\s+/g,' ').trim();
+ return String(text).replace(/https?:\/\/\S+/g,'').replace(/[*_~`#>]/g,'').replace(/^\s*[-•]+\s*/gm,'').replace(/^\s*\d+[.)]\s*/gm,'').replace(/\p{Extended_Pictographic}/gu,'').replace(/\s+/g,' ').trim();
 }
 function femaleVoiceFor(lang,voices){
  const prefix=lang.toLowerCase().split('-')[0];
@@ -110,7 +110,7 @@ async function respond(raw){
  let answer;
  if(/who (built|created|made) you|who is your (creator|developer)|who made you/.test(t))answer='Ankush Pawar built me.';
  else if(/your name|who are you/.test(t))answer='I am HRISHA, your personal AI assistant.';
- else if(/^(hi|hello|hey)\\b/.test(t))answer='Hey! I am here. What can I help you with?';
+ else if(/^(hi|hello|hey)\b/.test(t))answer='Hey! I am here. What can I help you with?';
  else if(/how are you/.test(t))answer='I am doing great. All my interface systems are online.';
  else if(/time/.test(t))answer='The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
  else if(/date|today/.test(t))answer='Today is '+new Date().toLocaleDateString('en-IN',{dateStyle:'full'});
