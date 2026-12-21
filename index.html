@@ -81,25 +81,23 @@ async function speak(text){
  if(!('speechSynthesis'in window)){setMessage('Speech output is not supported in this browser.');return}
  const clean=speechText(text);if(!clean){setMessage('There is no speakable text in this reply.');return}
  speechSynthesis.cancel();
+ speechSynthesis.resume();
  const lang=detectReplyLanguage(text);
  let voices=speechSynthesis.getVoices();
  if(!voices.length)voices=await new Promise(resolve=>{
   let done=false;const finish=()=>{if(done)return;done=true;speechSynthesis.removeEventListener('voiceschanged',finish);resolve(speechSynthesis.getVoices())};
   speechSynthesis.addEventListener('voiceschanged',finish);setTimeout(finish,1800);
  });
- const voice=femaleVoiceFor(lang,voices);
- if(!voice){
-  sayStatus('VOICE NOT INSTALLED');
-  setMessage('I can write in this language, but a matching female '+lang+' voice is not installed on this iPad. Open Settings > Accessibility > Read & Speak > Voices and download a female voice for this language. I will not switch to a male voice.');
-  return;
- }
+ const voice=femaleVoiceFor(lang,voices) ||
+  voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])) ||
+  voices.find(v=>v.default) || null;
  const chunks=[];let part='';
  for(const sentence of (clean.match(/[^.!?।]+[.!?।]?/g)||[clean])){if((part+' '+sentence).length>180&&part){chunks.push(part.trim());part=sentence}else part+=' '+sentence}
  if(part.trim())chunks.push(part.trim());
  let index=0;
  function next(){
   if(index>=chunks.length){sayStatus('PERSONAL AI SYSTEM · ONLINE');core.style.filter='';return}
-  const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang=lang;u.voice=voice;u.rate=1;u.pitch=1.12;
+  const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang=lang;if(voice)u.voice=voice;u.rate=1;u.pitch=1.12;
   u.onstart=()=>{sayStatus('HRISHA SPEAKING');core.style.filter='brightness(1.5)'};
   u.onend=next;
   u.onerror=()=>{sayStatus('VOICE OUTPUT ISSUE');core.style.filter='';setMessage('The selected '+lang+' voice could not speak. Check that the voice is downloaded in iPad Settings > Accessibility > Read & Speak > Voices.')};
