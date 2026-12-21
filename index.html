@@ -96,7 +96,7 @@ async function speak(text){
  let voices=speechSynthesis.getVoices();
  if(!voices.length)voices=await new Promise(resolve=>{
   let done=false;const finish=()=>{if(done)return;done=true;speechSynthesis.removeEventListener('voiceschanged',finish);resolve(speechSynthesis.getVoices())};
-  speechSynthesis.addEventListener('voiceschanged',finish);setTimeout(finish,1800);
+  speechSynthesis.addEventListener('voiceschanged',finish);setTimeout(finish,700);
  });
  const voice=femaleVoiceFor(lang,voices) ||
   voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])) ||
@@ -118,21 +118,15 @@ async function speak(text){
 async function respond(raw){
  const q=raw.trim(),t=q.toLowerCase();if(!q)return;setMessage('YOU: '+q);
  let answer;
- if(/who (built|created|made) you|who is your (creator|developer)|who made you|तुला कोणी बनवलं|तुला कोणी बनवले|तुला कोणी तयार केलं|तुला कोणी तयार केले|तुम्हाला कोणी बनवलं|तुम्हाला कोणी तयार केलं/.test(t))answer='Ankush Pawar built me.';
- else if(/your name|who are you|तुझं नाव काय|तुझे नाव काय|तुझं नाव काय आहे|तुमचं नाव काय|तुमचे नाव काय|तुम्हारा नाम क्या|आपका नाम क्या|तुम्हारा नाम क्या है|నీ పేరు ఏమిటి|నీ పేరేంటి|మీ పేరు ఏమిటి/.test(t)){if(/तुझं नाव|तुझे नाव|तुमचं नाव|तुमचे नाव/.test(t))answer='माझं नाव HRISHA आहे.';else if(/तुम्हारा नाम|आपका नाम/.test(t))answer='मेरा नाम HRISHA है।';else if(/నీ పేరు|మీ పేరు/.test(t))answer='నా పేరు HRISHA.';else answer='I am HRISHA, your personal AI assistant.';}
- else if(/^(hi|hello|hey)\b/.test(t)||/^(नमस्ते|नमस्कार|हाय|हॅलो|హలో|నమస్కారం)/.test(t))answer='Hey! I am here. What can I help you with?';
- else if(/how are you|तू कशी आहेस|तू कसा आहेस|तुम्ही कशा आहात|तुम कैसे हो|आप कैसे हैं|ఎలా ఉన్నావు/.test(t))answer='I am doing great. All my interface systems are online.';
- else if(/time/.test(t))answer='The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
- else if(/date|today/.test(t))answer='Today is '+new Date().toLocaleDateString('en-IN',{dateStyle:'full'});
- else if(/system|status/.test(t))answer='My interface and holographic core are online. Hand tracking can be activated with the camera button.';
- else if(/stop|be quiet|silence/.test(t)){speechSynthesis.cancel();setMessage('VOICE STOPPED');return}
- else if(/help|what can you do/.test(t))answer='I can answer questions using my internet AI service, speak responses, tell you the time and date, and track your hand when camera access is enabled.';
- else {
+ if(/^(stop|stop speaking|be quiet|silence)$/i.test(q.trim())){
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  setMessage('VOICE STOPPED');sayStatus('PERSONAL AI SYSTEM · ONLINE');return true;
+ }else{
   try{
    sayStatus('HRISHA THINKING');
    setMessage('HRISHA IS THINKING...');
    const controller=new AbortController();
-   const timeout=setTimeout(()=>controller.abort(),25000);
+   const timeout=setTimeout(()=>controller.abort(),35000);
    let response;
    try{
     response=await fetch('https://risha-ai-2026.hvelagaleti0325.workers.dev/',{
@@ -143,7 +137,7 @@ async function respond(raw){
     });
    }finally{clearTimeout(timeout)}
    const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||'AI service error ('+response.status+')');
+   if(!response.ok)throw new Error(data.error||data.message||'AI service error ('+response.status+')');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('The AI service returned an empty reply.');
    answer=data.reply.trim();
   }catch(error){
