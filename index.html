@@ -58,12 +58,11 @@ function selectedLanguage(){return $('language')?.value||'auto'}
 function unlockSpeech(){
  if(!('speechSynthesis'in window))return;
  try{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance('.');
-  u.volume=0;u.rate=10;u.lang='en-IN';
-  speechSynthesis.speak(u);
   speechSynthesis.resume();
- }catch(e){}
+  const u=new SpeechSynthesisUtterance(' ');
+  u.volume=0.01;u.rate=1;u.lang='en-US';
+  speechSynthesis.speak(u);
+ }catch(e){setMessage('Could not activate browser voice: '+(e.message||e))}
 }
 function detectReplyLanguage(text){
  const chosen=selectedLanguage();if(chosen!=='auto')return chosen;
@@ -87,33 +86,43 @@ function femaleVoiceFor(lang,voices){
  for(const name of preferred){const found=matches.find(v=>v.name.toLowerCase().includes(name));if(found)return found}
  return null;
 }
-async function speak(text){
- if(!('speechSynthesis'in window)){setMessage('Speech output is not supported in this browser.');return}
- const clean=speechText(text);if(!clean){setMessage('There is no speakable text in this reply.');return}
- speechSynthesis.cancel();
- speechSynthesis.resume();
- const lang=detectReplyLanguage(text);
- let voices=speechSynthesis.getVoices();
- if(!voices.length)voices=await new Promise(resolve=>{
-  let done=false;const finish=()=>{if(done)return;done=true;speechSynthesis.removeEventListener('voiceschanged',finish);resolve(speechSynthesis.getVoices())};
-  speechSynthesis.addEventListener('voiceschanged',finish);setTimeout(finish,700);
- });
- const voice=femaleVoiceFor(lang,voices) ||
-  voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])) ||
-  voices.find(v=>v.default) || null;
- const chunks=[];let part='';
- for(const sentence of (clean.match(/[^.!?।]+[.!?।]?/g)||[clean])){if((part+' '+sentence).length>180&&part){chunks.push(part.trim());part=sentence}else part+=' '+sentence}
- if(part.trim())chunks.push(part.trim());
- let index=0;
- function next(){
-  if(index>=chunks.length){sayStatus('PERSONAL AI SYSTEM · ONLINE');core.style.filter='';return}
-  const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang=lang;if(voice)u.voice=voice;u.rate=1;u.pitch=1.12;
-  u.onstart=()=>{sayStatus('HRISHA SPEAKING');core.style.filter='brightness(1.5)'};
-  u.onend=next;
-  u.onerror=()=>{sayStatus('VOICE OUTPUT ISSUE');core.style.filter='';setMessage('The selected '+lang+' voice could not speak. Check that the voice is downloaded in iPad Settings > Accessibility > Read & Speak > Voices.')};
-  speechSynthesis.speak(u);
+function speak(text){
+ if(!('speechSynthesis'in window)){setMessage('Voice is not supported in this browser. Try Safari or update iPadOS.');return}
+ const clean=speechText(text);if(!clean){setMessage('No speakable text in this reply.');return}
+ try{
+  const lang=detectReplyLanguage(text);
+  const voices=speechSynthesis.getVoices();
+  const voice=femaleVoiceFor(lang,voices) ||
+   voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])) ||
+   voices.find(v=>v.default) || null;
+  // Avoid waiting for voiceschanged: on iPad that delay can lose the audio activation.
+  // Speak immediately using the best available voice or the system default.
+  speechSynthesis.cancel();
+  const chunks=[];let part='';
+  for(const sentence of (clean.match(/[^.!?।]+[.!?।]?/g)||[clean])){
+   if((part+' '+sentence).length>160&&part){chunks.push(part.trim());part=sentence}
+   else part+=' '+sentence;
+  }
+  if(part.trim())chunks.push(part.trim());
+  let index=0;
+  const playNext=()=>{
+   if(index>=chunks.length){sayStatus('PERSONAL AI SYSTEM · ONLINE');core.style.filter='';return}
+   const u=new SpeechSynthesisUtterance(chunks[index++]);
+   u.lang=lang;u.volume=1;u.rate=0.96;u.pitch=1.08;
+   if(voice)u.voice=voice;
+   u.onstart=()=>{sayStatus('HRISHA SPEAKING');core.style.filter='brightness(1.5)'};
+   u.onend=playNext;
+   u.onerror=(event)=>{
+    sayStatus('VOICE OUTPUT ISSUE');core.style.filter='';
+    setMessage('Browser voice error: '+(event.error||'speech playback failed')+'. Tap ACTIVATE VOICE once, then try again.');
+   };
+   speechSynthesis.speak(u);
+  };
+  // Let iOS finish clearing any old utterance before adding the new one.
+  setTimeout(()=>{speechSynthesis.resume();playNext()},120);
+ }catch(e){
+  sayStatus('VOICE OUTPUT ISSUE');setMessage('Voice error: '+(e.message||e));
  }
- next();
 }
 async function respond(raw){
  const q=raw.trim(),t=q.toLowerCase();if(!q)return;setMessage('YOU: '+q);
