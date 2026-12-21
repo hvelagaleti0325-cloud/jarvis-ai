@@ -55,6 +55,16 @@ let landmarker=null,stream=null,raf=0,lastVideoTime=-1,recognition=null;
 function sayStatus(s){statusEl.textContent=s}
 function setMessage(s){messageEl.textContent=s}
 function selectedLanguage(){return $('language')?.value||'auto'}
+function unlockSpeech(){
+ if(!('speechSynthesis'in window))return;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance('.');
+  u.volume=0;u.rate=10;u.lang='en-IN';
+  speechSynthesis.speak(u);
+  speechSynthesis.resume();
+ }catch(e){}
+}
 function detectReplyLanguage(text){
  const chosen=selectedLanguage();if(chosen!=='auto')return chosen;
  if(/[తెలుగు]/.test(text))return 'te-IN';
@@ -146,6 +156,7 @@ async function respond(raw){
 }
 $('speak').onclick=()=>speak('Hello. I am Hrisha. Your personal AI system is online. How may I assist you?');
 $('send').onclick=async()=>{
+ unlockSpeech();
  const el=$('typed'),btn=$('send'),q=el.value.trim();
  if(!q){setMessage('TYPE A MESSAGE FIRST.');return}
  btn.disabled=true;btn.textContent='SENDING…';
@@ -155,6 +166,7 @@ $('send').onclick=async()=>{
 };
 $('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
 $('listen').onclick=()=>{
+ unlockSpeech();
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){setMessage('Voice recognition is not supported by this browser. Please use the text box.');sayStatus('VOICE INPUT NOT SUPPORTED');return}
  try{if(recognition)recognition.abort();recognition=new SR();recognition.lang=selectedLanguage()==='auto'?(navigator.language||'en-IN'):selectedLanguage();recognition.continuous=false;recognition.interimResults=false;
